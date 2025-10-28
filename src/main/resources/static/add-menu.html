@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Menu Item</title>
+</head>
+<body style="font-family:sans-serif;margin:30px;">
+<h2>Add a New Menu Item</h2>
+<form id="menuForm">
+    Name:<br><input type="text" id="name" required><br><br>
+    Description:<br><input type="text" id="desc" required><br><br>
+    Price:<br><input type="number" id="price" required><br><br>
+    Category:<br>
+    <input type="text" id="category" list="categorylist" required><br>
+    <datalist id="categorylist">
+        <option value="Hot Coffee">
+        <option value="Cold Coffee">
+        <option value="Hot Tea">
+        <option value="Cold Tea">
+        <option value="Refreshers">
+        <option value="Blended Beverages">
+        <option value="Chocolate/Lemonade">
+        <option value="Bottled">
+    </datalist><br>
+    Image URL:<br><input type="text" id="imageUrl" required><br><br>
+    Available:<input type="checkbox" id="available" checked><br><br>
+    <button type="submit">Add Menu Item</button>
+</form>
+<div id="result" style="margin:10px 0;color:green;"></div>
+<script>
+    const form = document.getElementById('menuForm');
+    form.onsubmit = e => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('name').value,
+        description: document.getElementById('desc').value,
+        price: Number(document.getElementById('price').value),
+        category: document.getElementById('category').value,
+        imageUrl: document.getElementById('imageUrl').value,
+        available: document.getElementById('available').checked
+      };
+
+      fetch('http://localhost:8080/api/menu',{
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data)
+      }).then(res => {
+        if(res.ok){
+          document.getElementById('result').textContent = 'Menu item added!';
+          form.reset();
+        } else {
+          document.getElementById('result').textContent = 'Failed to add (check backend)';
+        }
+      }).catch(() => {
+        document.getElementById('result').textContent = 'Request failed!';
+      });
+    };
+</script>
+</body>
+</html>

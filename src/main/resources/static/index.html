@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Café Aroma</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {margin: 0;font-family: 'Segoe UI', sans-serif;background: #f7f4ea;color: #3b2f2f;}
+        header {background: #f3e8d5;padding: 30px 0 15px;text-align: center;box-shadow: 0 2px 8px #e2d5bd;}
+        header h1 {margin: 0;font-size: 2.7rem;letter-spacing: 2px;font-family: 'Brush Script MT', cursive, sans-serif;color: #8d6748;}
+        .main-content {display: flex;max-width: 1200px;margin: 0 auto 120px auto;padding: 35px 10px 0 10px;min-height: 700px;}
+        .sidebar {width: 220px;min-width: 120px;padding: 22px 10px;background: #f3e8d5;border-radius: 24px;margin-right: 35px;box-shadow: 2px 2px 15px #f4e6d6;display: flex;flex-direction: column;align-items: stretch;gap: 12px;height: fit-content;}
+        .sidebar-btn {background: #e6bd7e;color: #fffaf6;border: none;border-radius: 18px;padding: 15px 18px;font-size: 1rem;font-weight: 600;margin-bottom: 2px;cursor: pointer;transition: background 0.18s, color 0.18s;text-align: left;}
+        .sidebar-btn.active, .sidebar-btn:hover {background: #8d6748;color: #fffaf6;}
+        .menu-content {flex: 1;min-width: 0;}
+        .menu-section {display:none;}
+        .menu-section.active {display: block;}
+        .menu-grid {display: grid;grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));gap: 30px;margin-bottom: 35px;width: 100%;}
+        .card {background: #fffaf6;border-radius: 24px;box-shadow: 0 2px 10px #ebdab6;text-align: center;padding: 25px 18px 20px;transition: box-shadow 0.2s;position: relative;overflow: hidden;}
+        .card:hover {box-shadow: 0 12px 30px #eace98;}
+        .card img {width: 110px;height: 110px;border-radius: 50%;margin-top: -40px;margin-bottom: 15px;border: 4px solid #f3e8d5;object-fit: cover;background: #eee;}
+        .card h3 {margin: 13px 0 9px;font-size: 1.15rem;letter-spacing: 1px;color: #715139;}
+        .card p {color: #947f67;margin: 0 0 14px;font-size: 0.95rem;min-height: 40px;}
+        .add-btn {background: #e6bd7e;color: #fffaf6;font-weight: bold;border: none;border-radius: 20px;padding: 8px 22px;font-size: 1rem;cursor: pointer;box-shadow: 0 2px 5px #ebdab6;transition: background 0.2s;}
+        .add-btn:hover {background: #be9b6b;}
+        /* Floating cart icon */
+        #floatingCart {
+          position: fixed;bottom: 35px;right: 35px;z-index: 22;
+          background: #8d6748;color: #fff;border-radius: 50%;
+          width: 62px;height: 62px;display: flex;align-items: center;justify-content: center;
+          font-size: 2.18rem;box-shadow: 0 4px 14px #cdae7d;cursor: pointer;transition: background 0.15s;
+        }
+        #floatingCart:hover {background: #be9b6b;}
+        .cart-count {position: absolute;top: 10px;right: 10px;background: #e6bd7e;color: #fff;font-size:1rem;border-radius: 12px;padding: 2px 10px;min-width: 22px;text-align: center;box-shadow: 0 1px 6px #ebdab6;}
+        /* Cart modal */
+        #cartModal {
+          position: fixed;bottom: 0;left: 0;right: 0;z-index: 99;
+          background: #fdeccc;padding: 30px 25px 20px;border-radius: 32px 32px 0 0;
+          box-shadow: 0 -2px 20px #eed6af;display: none;max-width: 470px;margin: 0 auto;
+          animation: slidein 0.3s;
+        }
+        @keyframes slidein {from {transform: translateY(120%);} to {transform: translateY(0);}}
+        #cartClose {position: absolute;top: 16px;right: 25px;background: none;border: none;
+          color: #ab6621;font-size: 1.7rem;cursor: pointer;}
+        .cart-title {font-size: 1.3rem;color: #a4722c;margin-bottom: 14px;}
+        .cart-items {max-height: 150px;overflow-y: auto;font-size: 1rem;margin-bottom: 15px;}
+        .cart-items span {display: block;margin: 6px 0;}
+        .cart-btn {background: #ab6621;color: #fff;border: none;padding: 10px 30px;
+          border-radius: 21px;font-weight: bold;font-size: 1.1rem;cursor: pointer;float: right;margin-top: 8px;transition: background 0.15s;}
+        .cart-btn:hover {background: #715139;}
+        @media (max-width: 850px) {
+          .main-content {flex-direction: column;}
+          .sidebar {flex-direction: row; width: 100%; margin-right: 0; margin-bottom: 20px; border-radius: 18px;}
+          .sidebar-btn {font-size: 0.98rem;flex:1;}
+          .menu-content {min-width: 80vw;}
+          #floatingCart {right: 12px;bottom: 25px;}
+          #cartModal {padding: 15px 2vw 12px;}
+        }
+        @media (max-width: 650px) {
+          .main-content {padding: 0;min-height: 0;}
+          .menu-grid { gap: 14px; }
+          #cartModal { padding: 10px 5px 5px; }
+          #floatingCart { right: 7px;bottom: 20px;}
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>☕ Café Aroma</h1>
+    <div style="font-size:1.15rem;color:#947f67;font-style:italic">Taste the aroma in every sip!</div>
+</header>
+<div class="main-content">
+    <nav class="sidebar" id="sidebarSections"></nav>
+    <div class="menu-content" id="menuContent"></div>
+</div>
+
+<div id="floatingCart" onclick="showCartModal()">
+    🛒
+    <span class="cart-count" id="cartQty"></span>
+</div>
+
+<div id="cartModal">
+    <button id="cartClose" onclick="hideCartModal()">✖</button>
+    <div class="cart-title">🛒 Your Cart</div>
+    <div class="cart-items" id="cartItems"></div>
+    <div>
+        <span id="cartTotal" style="font-size:1.1rem;color:#be7a06;font-weight:bold"></span>
+        <button class="cart-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+    <div id="cartMsg" style="color:green;font-size:1rem;padding:5px 0"></div>
+</div>
+
+<script>
+    const menuData = [
+      {
+        section: "Drinks",
+        items: [
+          {name: "Latte",desc: "Smooth espresso with steamed milk.",price: 160,
+            img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Cappuccino",desc: "Classic Italian coffee with creamy foam.",price: 150,
+            img: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Iced Americano",desc: "Bold espresso with chilled water & ice.",price: 140,
+            img: "https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Caramel Macchiato",desc: "Espresso with vanilla & caramel drizzle.",price: 180,
+            img: "https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Mocha",desc: "Espresso meets chocolate & steamed milk.",price: 170,
+            img: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=facearea&w=256&q=80"}
+        ]
+      },
+      {
+        section: "Pizza",
+        items: [
+          {name: "Onion Pizza",desc: "Crispy crust, lots of onion & cheese.",price: 220,
+            img: "https://images.unsplash.com/photo-1548365328-94a3c979e78b?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Chicken Tikka Pizza",desc: "Spicy chicken tikka, onions, and bell peppers.",price: 270,
+            img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Farmhouse Pizza",desc: "Mushrooms, onions, capsicum & cheese.",price: 240,
+            img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Pepperoni",desc: "Loaded with spicy pepperoni & cheese.",price: 260,
+            img: "https://images.unsplash.com/photo-1511918984145-48de785d4c4e?auto=format&fit=facearea&w=256&q=80"}
+        ]
+      },
+      {
+        section: "Sandwiches",
+        items: [
+          {name: "Veggie Delight",desc: "Fresh veggies with herbed mayo.",price: 120,
+            img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Grilled Chicken Sandwich",desc: "Juicy grilled chicken, lettuce, and cheese.",price: 150,
+            img: "https://images.unsplash.com/photo-1519864600265-abb23847ef2c?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Paneer Tikka Sandwich",desc: "Paneer chunks in spicy tikka sauce.",price: 140,
+            img: "https://images.unsplash.com/photo-1464306076886-debca5e8a6b0?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Club Sandwich",desc: "Triple layered sandwich with veggies and cheese.",price: 110,
+            img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=facearea&w=256&q=80"}
+        ]
+      },
+      {
+        section: "Desserts",
+        items: [
+          {name: "Blueberry Muffin",desc: "Moist muffin loaded with blueberries.",price: 110,
+            img: "https://images.unsplash.com/photo-1502741126161-b048400d98b5?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Choco Brownie",desc: "Rich, gooey chocolate brownie square.",price: 120,
+            img: "https://images.unsplash.com/photo-1464306076886-debca5e8a6b0?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Red Velvet Cake",desc: "Soft, creamy red velvet delight.",price: 130,
+            img: "https://images.unsplash.com/photo-1464306076886-debca5e8a6b0?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Cheesecake",desc: "Classic style, rich and creamy.",price: 135,
+            img: "https://images.unsplash.com/photo-1464306076886-debca5e8a6b0?auto=format&fit=facearea&w=256&q=80"},
+          {name: "Chocolate Mousse",desc: "Smooth chocolate dessert.",price: 125,
+            img: "https://images.unsplash.com/photo-1464306076886-debca5e8a6b0?auto=format&fit=facearea&w=256&q=80"}
+        ]
+      }
+    ];
+
+    let cart = {};
+
+    function renderSidebar() {
+      const sidebar = document.getElementById('sidebarSections');
+      sidebar.innerHTML = '';
+      menuData.forEach((s, i) => {
+        sidebar.innerHTML += `<button class="sidebar-btn${i===0?' active':''}" onclick="showSection(${i})">${s.section}</button>`;
+      });
+    }
+
+    function renderMenuSections() {
+      const menuDiv = document.getElementById('menuContent');
+      menuDiv.innerHTML = '';
+      menuData.forEach((section, idx) => {
+        let html = `<div class="menu-section${idx===0?' active':''}" id="section${idx}"><div class="menu-grid">`;
+        section.items.forEach((item, i) => {
+          html += `<div class="card">
+            <img src="${item.img}" alt="${item.name}">
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <div>
+              <span style='color:#c48a28;font-weight:bold;font-size:1.07rem;'>₹${item.price}</span>
+            </div>
+            <button class="add-btn" onclick="addToCart('${section.section}', ${i})">Add</button>
+          </div>`;
+        });
+        html += `</div></div>`;
+        menuDiv.innerHTML += html;
+      });
+    }
+
+    function showSection(idx) {
+      document.querySelectorAll('.menu-section').forEach((s, i) => s.classList.toggle('active', i===idx));
+      document.querySelectorAll('.sidebar-btn').forEach((b, i) => b.classList.toggle('active', i===idx));
+    }
+
+    function addToCart(sectionName, idx) {
+      const item = menuData.find(s => s.section === sectionName).items[idx];
+      cart[item.name] = (cart[item.name] || 0) + 1;
+      updateCart();
+    }
+
+    function getCartCount() {
+      return Object.values(cart).reduce((x, y) => x + y, 0);
+    }
+
+    function updateCart() {
+      const cartDiv = document.getElementById('cartItems');
+      const totalDiv = document.getElementById('cartTotal');
+      const qtyDiv = document.getElementById('cartQty');
+      cartDiv.innerHTML = '';
+      let total = 0;
+      Object.keys(cart).forEach(name => {
+        let item;
+        menuData.forEach(section => {
+          section.items.forEach(i => {if(i.name === name) item = i;});
+        });
+        cartDiv.innerHTML += `<span>${name} x ${cart[name]} <span style="color:#ab6621;">₹${item.price * cart[name]}</span></span>`;
+        total += item.price * cart[name];
+      });
+      totalDiv.innerText = total > 0 ? "Total: ₹" + total : "";
+      qtyDiv.innerText = getCartCount() > 0 ? getCartCount() : "";
+    }
+
+    function showCartModal() {
+      document.getElementById('cartModal').style.display = 'block';
+    }
+
+    function hideCartModal() {
+      document.getElementById('cartModal').style.display = 'none';
+    }
+
+    function placeOrder() {
+      if (Object.keys(cart).length === 0) {
+        document.getElementById('cartMsg').innerText = "Cart is empty!";
+        setTimeout(() => document.getElementById('cartMsg').innerText = "", 1500)
+        return;
+      }
+      cart = {};
+      updateCart();
+      document.getElementById('cartMsg').innerText = "Order placed! Thank you ☺️";
+      setTimeout(() => {
+        document.getElementById('cartMsg').innerText = "";
+        hideCartModal();
+      }, 1800)
+    }
+
+    renderSidebar();
+    renderMenuSections();
+    updateCart();
+</script>
+</body>
+</html>
